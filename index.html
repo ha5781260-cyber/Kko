@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamoudi Emoji</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px;background:var(--tg-theme-bg-color,#101820);color:var(--tg-theme-text-color,#f4f6f8);font-family:system-ui,-apple-system,sans-serif}
+.wrap{max-width:480px;margin:0 auto}
+header{padding:10px 2px 20px}
+.badge{display:inline-block;padding:6px 10px;border-radius:20px;background:var(--tg-theme-secondary-bg-color,#202b36);font-size:12px;color:var(--tg-theme-hint-color,#aab4bf)}
+h1{font-size:25px;margin:14px 0 6px}
+.sub{color:var(--tg-theme-hint-color,#aab4bf);line-height:1.7;margin:0}
+.card{background:var(--tg-theme-secondary-bg-color,#202b36);padding:18px;border-radius:18px;margin:12px 0}
+label{display:block;font-weight:650;margin:0 0 9px}
+input{width:100%;padding:14px;border:1px solid var(--tg-theme-hint-color,#526170);border-radius:12px;background:var(--tg-theme-bg-color,#101820);color:var(--tg-theme-text-color,#fff);font-size:16px;direction:ltr;text-align:left}
+button{width:100%;border:0;border-radius:12px;padding:14px;margin-top:12px;background:var(--tg-theme-button-color,#2481cc);color:var(--tg-theme-button-text-color,#fff);font-size:16px;font-weight:700}
+button:disabled{opacity:.5}
+.help{font-size:13px;color:var(--tg-theme-hint-color,#aab4bf);line-height:1.7}
+#msg{min-height:28px;margin-top:12px;line-height:1.6;overflow-wrap:anywhere}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.num{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--tg-theme-button-color,#2481cc);color:var(--tg-theme-button-text-color,#fff);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="badge">TELEGRAM MINI APP</span>
+<h1>اختيار الإيموجي المميز</h1>
+<p class="sub">واجهة مساعدة لاختيار إيموجي الحالة لحسابك. افتحها من زر التطبيق داخل البوت.</p>
+</header>
+
+<section class="card">
+<label for="pack">رابط حزمة الإيموجي (اختياري)</label>
+<input id="pack" type="url" placeholder="https://t.me/addemoji/..." autocomplete="off">
+<p class="help">إدخال رابط الحزمة هنا لا يستخرج محتوياتها تلقائيًا؛ يحتاج ذلك إلى ربط الواجهة بخادم البوت.</p>
+</section>
+
+<section class="card">
+<label for="emoji">معرّف الإيموجي المخصص (Custom Emoji ID)</label>
+<input id="emoji" inputmode="numeric" placeholder="أدخل المعرّف الرقمي" autocomplete="off">
+<button id="apply" type="button">طلب وضع الإيموجي كحالة</button>
+<div id="msg" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<div class="steps">
+<div class="step"><span class="num">1</span><span>افتح الواجهة من زر «فتح التطبيق» في البوت.</span></div>
+<div class="step"><span class="num">2</span><span>أدخل معرّف الإيموجي الذي تريد استخدامه.</span></div>
+<div class="step"><span class="num">3</span><span>راجع تأكيد تيليجرام الرسمي إذا ظهر لك.</span></div>
+</div>
+</section>
+<p class="help">لا تدخل كلمة مرورك أو كود تسجيل الدخول هنا. نجاح تعيين الحالة يعتمد على دعم تيليجرام وأهلية حسابك وقيوده، ولا تتجاوز هذه الواجهة متطلبات Premium.</p>
+</div>
+<script>
+(() => {
+ const tg=window.Telegram?.WebApp;
+ const msg=document.getElementById('msg');
+ const btn=document.getElementById('apply');
+ if(!tg){msg.textContent='افتح هذه الصفحة من داخل تطبيق تيليجرام عبر زر البوت.';btn.disabled=true;return;}
+ tg.ready(); tg.expand();
+ btn.addEventListener('click',async()=>{
+   const id=document.getElementById('emoji').value.trim();
+   if(!/^\\d+$/.test(id)){msg.textContent='أدخل معرّفًا رقميًا صحيحًا.';return;}
+   if(typeof tg.setEmojiStatus!=='function'){msg.textContent='تطبيق تيليجرام الحالي لا يدعم هذه الخاصية من Mini Apps.';return;}
+   btn.disabled=true;msg.textContent='جارٍ طلب التأكيد من تيليجرام...';
+   try{
+     const ok=await tg.setEmojiStatus(id);
+     msg.textContent=ok?'تم إرسال الطلب. تحقق من نتيجة تيليجرام.':'لم يؤكد تيليجرام تغيير الحالة.';
+   }catch(e){msg.textContent='لم يتم التعيين: '+(e?.message||'رفض تيليجرام الطلب');}
+   finally{btn.disabled=false;}
+ });
+ tg.onEvent?.('emojiStatusSet',()=>msg.textContent='تم تعيين الإيموجي كحالة.');
+ tg.onEvent?.('emojiStatusFailed',e=>msg.textContent='فشل التعيين: '+(e?.error||'خطأ غير معروف'));
+})();
+</script>
+</body>
+</html>
